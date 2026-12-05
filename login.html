@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar — Agenda Smart</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="auth"><main><a class="brand" href="index.html">Agenda Smart</a>
+<form id="f-entrar"><h1>Entrar</h1><label>E-mail<input id="e-mail" type="email" required autocomplete="email"></label><label>Senha<input id="e-senha" type="password" required autocomplete="current-password"></label><p class="msg"></p><button class="btn pri" type="submit">Entrar</button>
+<div class="oauth"><button class="btn" type="button" data-p="google">Continuar com Google</button><button class="btn" type="button" data-p="github">Continuar com GitHub</button></div>
+<p><a href="#recuperar">Esqueci a senha</a> · <a href="#cadastro">Criar conta</a></p></form>
+<form id="f-cadastro" hidden><h1>Criar conta</h1><label>Nome<input id="c-nome" required minlength="2" autocomplete="name"></label><label>E-mail<input id="c-mail" type="email" required autocomplete="email"></label><label>Senha (mín. 8)<input id="c-senha" type="password" required minlength="8" autocomplete="new-password"></label><p class="msg"></p><button class="btn pri" type="submit">Criar conta</button><p><a href="#entrar">Já tenho conta</a></p></form>
+<form id="f-recuperar" hidden><h1>Recuperar senha</h1><label>E-mail<input id="r-mail" type="email" required></label><p class="msg"></p><button class="btn pri" type="submit">Enviar link</button><p><a href="#entrar">Voltar</a></p></form>
+<form id="f-redefinir" hidden><h1>Nova senha</h1><label>Nova senha (mín. 8)<input id="n-senha" type="password" required minlength="8" autocomplete="new-password"></label><p class="msg"></p><button class="btn pri" type="submit">Salvar senha</button></form>
+</main><script type="module" src="js/auth.js"></script></body></html>

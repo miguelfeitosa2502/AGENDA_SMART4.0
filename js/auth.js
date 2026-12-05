@@ -1,0 +1,13 @@
+import {sb} from "./supabase.js";
+const $=s=>document.querySelector(s),app=new URL("painel.html",location.href).href;
+const rec=location.hash.includes("type=recovery")||location.search.includes("redefinir");
+function pane(){const p=rec?"redefinir":(location.hash.slice(1)||"entrar"),id=document.getElementById("f-"+p)?"f-"+p:"f-entrar";document.querySelectorAll("form").forEach(f=>f.hidden=f.id!==id);document.querySelectorAll(".msg").forEach(m=>{m.textContent="";m.className="msg"})}
+addEventListener("hashchange",pane);pane();
+if(!rec)sb.auth.getSession().then(({data})=>{if(data.session)location.href=app});
+const msg=e=>{const m=e?.message||"";return /invalid login/i.test(m)?"E-mail ou senha incorretos.":/not confirmed/i.test(m)?"Confirme seu e-mail antes de entrar.":/already registered/i.test(m)?"Este e-mail já tem cadastro.":/rate limit|too many/i.test(m)?"Muitas tentativas. Aguarde um pouco.":/password/i.test(m)?"Senha fraca: use ao menos 8 caracteres.":/fetch|network/i.test(m)?"Sem conexão. Verifique a internet.":(m||"Erro inesperado.")};
+async function run(e,fn){e.preventDefault();const f=e.target,b=f.querySelector("[type=submit]"),o=f.querySelector(".msg");o.textContent="";o.className="msg";b.disabled=true;try{await fn(o)}catch(x){o.className="msg er";o.textContent=msg(x)}b.disabled=false}
+$("#f-entrar").onsubmit=e=>run(e,async()=>{const{error}=await sb.auth.signInWithPassword({email:$("#e-mail").value.trim(),password:$("#e-senha").value});if(error)throw error;location.href=app});
+$("#f-cadastro").onsubmit=e=>run(e,async o=>{const{data,error}=await sb.auth.signUp({email:$("#c-mail").value.trim(),password:$("#c-senha").value,options:{data:{name:$("#c-nome").value.trim()},emailRedirectTo:app}});if(error)throw error;if(data.session)location.href=app;else o.textContent="Conta criada. Confirme o cadastro pelo link enviado ao seu e-mail."});
+$("#f-recuperar").onsubmit=e=>run(e,async o=>{const{error}=await sb.auth.resetPasswordForEmail($("#r-mail").value.trim(),{redirectTo:new URL("login.html?redefinir=1",location.href).href});if(error)throw error;o.textContent="Se o e-mail existir, o link de recuperação foi enviado."});
+$("#f-redefinir").onsubmit=e=>run(e,async o=>{const{error}=await sb.auth.updateUser({password:$("#n-senha").value});if(error)throw error;o.textContent="Senha atualizada. Entrando…";setTimeout(()=>location.href=app,1000)});
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.p,options:{redirectTo:app}});if(error){const o=$("#f-entrar .msg");o.className="msg er";o.textContent="Login social indisponível: ative o provedor no Supabase."}});
